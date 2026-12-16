@@ -64,7 +64,7 @@
 # `drvi-py`. To install all of them at once:
 #
 # ```bash
-# pip install "drvi-py[tutorials-llm]"
+# pip install "drvi-py[tutorials-llm]<0.3"
 # ```
 #
 # That pulls in every backend SDK (`openai`, `anthropic`, `claude-agent-sdk`, `google-genai`),
@@ -85,7 +85,7 @@ import sys
 import subprocess
 
 # Everything at once (all backends + CASSIA + gs2txt):
-# subprocess.check_call([sys.executable, "-m", "pip", "install", "drvi-py[tutorials-llm]"])
+# subprocess.check_call([sys.executable, "-m", "pip", "install", "drvi-py[tutorials-llm]<0.3"])
 
 # ...or uncomment only the line(s) for the backend/tools you want to use:
 # subprocess.check_call([sys.executable, "-m", "pip", "install", "openai"])            # Ollama / OpenAI

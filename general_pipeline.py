@@ -41,7 +41,7 @@
 # leidenalg). Install it once in your environment with:
 #
 # ```bash
-# pip install "drvi-py[tutorials]"
+# pip install "drvi-py[tutorials]<0.3"
 # ```
 #
 # On Colab, the next cell does this for you. Remove it if your environment is already set up.
@@ -55,10 +55,10 @@ branch = "latest"
 IN_COLAB = "google.colab" in sys.modules
 
 if IN_COLAB and branch == "stable":
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "drvi-py[tutorials]"])
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "drvi-py[tutorials]<0.3"])
 elif IN_COLAB and branch != "stable":
     subprocess.check_call([sys.executable, "-m", "pip", "install",
-                           "git+https://github.com/theislab/drvi.git#egg=drvi-py[tutorials]"])
+                           "git+https://github.com/theislab/drvi.git@0.2.x#egg=drvi-py[tutorials]"])
 
 # %% [markdown]
 # ## Imports
@@ -214,9 +214,9 @@ embed_path = io_dir / "embed.h5ad"
 if overwrite or not embed_path.exists():
     embed = ad.AnnData(model.get_latent_representation(), obs=adata.obs)
 
-    # We set latent dimension stats here (see docs for more info)
-    print("Setting latent dimension stats ...")
-    model.set_latent_dimension_stats(embed, vanished_threshold=0.5)
+    # We set latent dimension stats (embed.var) and cell stats (embed.obs) here (see docs for more info).
+    print("Setting latent dimension and cell stats ...")
+    model.set_latent_dimension_and_cell_stats(embed, vanished_threshold=1.0)
     
     # We immediately calculate the interpretability gene scores with different approaches
     print("Calculating gene scores per factor ...")
@@ -337,13 +337,13 @@ scores_df.iloc[:10, :10]
 # Users can plot top relevant genes of a factor on UMAP using scanpy plotting functions:
 
 # %%
-# DR 11- shows CD8+ cells and DR 27+ shows T-reg (May vary depending on the system and initialization)
+# DR 11- shows CD8+ cells and DR 22+ shows T-reg (May vary depending on the system and initialization)
 
 # We first copy UMAP embeddings to original anndata
 adata.obsm['X_drvi_umap'] = embed[adata.obs.index].obsm['X_umap']
 
 # Show top 4 genes related to these two dimensions
-for dim_title in ['DR 11-', 'DR 27+']:
+for dim_title in ['DR 11-', 'DR 22+']:
     print(dim_title)
     top_genes = scores_df[dim_title].sort_values(ascending=False).index.to_list()[:4]
     drvi.utils.pl.plot_latent_dims_in_umap(embed, dim_subset=[dim_title], directional=True)

@@ -42,7 +42,7 @@
 # leidenalg). Install it once in your environment with:
 #
 # ```bash
-# pip install "drvi-py[tutorials]"
+# pip install "drvi-py[tutorials]<0.3"
 # ```
 #
 # On Colab, the next cell does this for you. Remove it if your environment is already set up.
@@ -56,10 +56,10 @@ branch = "latest"
 IN_COLAB = "google.colab" in sys.modules
 
 if IN_COLAB and branch == "stable":
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "drvi-py[tutorials]"])
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "drvi-py[tutorials]<0.3"])
 elif IN_COLAB and branch != "stable":
     subprocess.check_call([sys.executable, "-m", "pip", "install",
-                           "git+https://github.com/theislab/drvi.git#egg=drvi-py[tutorials]"])
+                           "git+https://github.com/theislab/drvi.git@0.2.x#egg=drvi-py[tutorials]"])
 
 # %% [markdown]
 # ## Imports
@@ -222,7 +222,7 @@ model
 
 # %%
 embed_ref = ad.AnnData(model.get_latent_representation(adata_ref), obs=adata_ref.obs)
-model.set_latent_dimension_stats(embed_ref, vanished_threshold=0.5)
+model.set_latent_dimension_and_cell_stats(embed_ref, vanished_threshold=1.0)
 embed_ref.write_h5ad(io_dir / "embed_ref.h5ad")
 
 # %% [markdown]

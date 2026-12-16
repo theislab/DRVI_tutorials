@@ -188,7 +188,7 @@ def inspect_marker_gene(gene, embed, adata, scores_df=scores_df, top_n=10):
 # ## Go factor by factor
 
 # %%
-factor_label = "DR 43-"
+factor_label = "DR 32-"
 inspect(factor_label, embed)
 plot_factor_summary(factor_label, embed, adata, scores_df)
 
@@ -204,7 +204,7 @@ inspect_marker_gene(marker_gene, embed, adata)
 
 # %%
 MANUAL_LABELS = {
-    "DR 43-": "Interferon response",
+    "DR 32-": "Interferon response",
 }
 
 # %% [markdown]
