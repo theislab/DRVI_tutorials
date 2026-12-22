@@ -49,7 +49,7 @@
 # leidenalg, used here for Leiden clustering). Install it once in your environment with:
 #
 # ```bash
-# pip install "drvi-py[tutorials]"
+# pip install "drvi-py[tutorials]<0.3"
 # ```
 #
 # On Colab, the next cell does this for you. Remove it if your environment is already set up.
@@ -63,10 +63,10 @@ branch = "latest"
 IN_COLAB = "google.colab" in sys.modules
 
 if IN_COLAB and branch == "stable":
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "drvi-py[tutorials]"])
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "drvi-py[tutorials]<0.3"])
 elif IN_COLAB and branch != "stable":
     subprocess.check_call([sys.executable, "-m", "pip", "install",
-                           "git+https://github.com/theislab/drvi.git#egg=drvi-py[tutorials]"])
+                           "git+https://github.com/theislab/drvi.git@0.2.x#egg=drvi-py[tutorials]"])
 
 # %% [markdown]
 # ## Imports
@@ -128,6 +128,7 @@ CELL_TYPE_COL = "final_annotation"
 # Thresholds defining a rare-cell-type dimension (see the three criteria above).
 ACTIVITY_FRACTION = 0.5    # a cell is "active" if |latent| exceeds this fraction of the dimension's peak |latent|
 MAX_RARE_FRACTION = 0.01   # a dimension is "rare" if fewer than this fraction of cells are active
+MIN_ACTIVE_CELLS = 5       # ... but it needs at least this many active cells to be judged as a population
 MIN_COHESION = 0.5         # min UMAP cohesion (1 = tight blob, ->0 = spread across the UMAP)
 MIN_OOD_SCORE = 1.0        # minimum interpretability score for a gene program
 HOST_COVERAGE_CUTOFF = 0.30  # a candidate "needs refinement" if it captures less than this share of its host label
@@ -279,11 +280,13 @@ dim_stats.sort_values("fraction_active")[:10]
 #
 # We now have all three per-dimension quantities: rarity (**fraction**, criterion 1), spatial **cohesion**
 # (criterion 2), and **interpretability** (criterion 3, the max OOD score). A dimension is a rare-cell-type
-# **candidate** when it passes all three thresholds.
+# **candidate** when it passes all three thresholds. We also ask for at least `MIN_ACTIVE_CELLS` active
+# cells: one or two cells trivially form a tight blob, so cohesion says nothing about them.
 
 # %%
 dim_stats["is_candidate"] = (
-    (dim_stats["fraction_active"] < MAX_RARE_FRACTION)
+    (dim_stats["n_active"] >= MIN_ACTIVE_CELLS)
+    & (dim_stats["fraction_active"] < MAX_RARE_FRACTION)
     & (dim_stats["cohesion"] > MIN_COHESION)
     & (dim_stats["max_ood_score"] > MIN_OOD_SCORE)
 )

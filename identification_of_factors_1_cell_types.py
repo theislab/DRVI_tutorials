@@ -70,7 +70,7 @@
 # networkx on top of DRVI. Install it once in your environment with:
 #
 # ```bash
-# pip install "drvi-py[tutorials-cell-types]"
+# pip install "drvi-py[tutorials-cell-types]<0.3"
 # ```
 #
 # On Colab, the next cell does this for you. Remove it if your environment is already set up.
@@ -83,10 +83,10 @@ branch = "latest"
 IN_COLAB = "google.colab" in sys.modules
 
 if IN_COLAB and branch == "stable":
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "drvi-py[tutorials-cell-types]"])
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "drvi-py[tutorials-cell-types]<0.3"])
 elif IN_COLAB and branch != "stable":
     subprocess.check_call([sys.executable, "-m", "pip", "install",
-                           "git+https://github.com/theislab/drvi.git#egg=drvi-py[tutorials-cell-types]"])
+                           "git+https://github.com/theislab/drvi.git@0.2.x#egg=drvi-py[tutorials-cell-types]"])
 
 # %% [markdown]
 # ## Imports
