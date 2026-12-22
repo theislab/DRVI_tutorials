@@ -109,7 +109,7 @@ import asyncio
 import pandas as pd
 from pathlib import Path
 
-from drvi.model import DRVI
+from scvi.external import DRVI
 import scanpy as sc
 
 # %% [markdown]

@@ -80,6 +80,9 @@
 # pip install "drvi-py[tutorials-biological-processes]"
 # ```
 #
+# The DRVI model lives in scvi-tools (`scvi.external.DRVI`). This notebook needs `drvi-py >= 0.3`
+# and `scvi-tools >= 1.6`.
+#
 # On Colab, the next cell does this for you. Remove it if your environment is already set up.
 
 # %%
@@ -112,7 +115,7 @@ from pathlib import Path
 
 import scvi
 import drvi
-from drvi.model import DRVI
+from scvi.external import DRVI
 
 # %%
 print("Last run with scvi-tools version:", scvi.__version__)
@@ -418,12 +421,14 @@ embed.uns["decoupler_results"] = decoupler_results.convert_dtypes(
 # ## 4. Manual Exploration
 #
 # Not every factor is a cell type. Some capture a process shared across many different cell types.
-# DR 43− is a good example: an **antiviral / interferon response**. Its top genes are canonical
-# interferon-stimulated genes (IFIT1/2/3, ISG15, MX1, CXCL10); all three tools converge on
-# virus/interferon terms and point to the interferon regulator IRF9.
+# DR 41− is a good example: an **antiviral / interferon response**. Its top genes are canonical
+# interferon-stimulated genes (IFIT1/2/3, ISG15, RSAD2, CXCL10), and Enrichr and g:Profiler
+# converge on virus-defence terms. decoupler reports PRDM1 (Blimp-1), a repressor whose binding
+# sites overlap those of the interferon regulatory factors (IRFs): a candidate regulator to
+# cross-check, as noted above.
 
 # %%
-process_factor = "DR 43-"   # a program shared across cell types (edit to explore another factor)
+process_factor = "DR 41-"   # a program shared across cell types (edit to explore another factor)
 
 
 def show_factor_evidence(factor_label, cutoff=0.1, n_genes=12):

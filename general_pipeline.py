@@ -44,6 +44,9 @@
 # pip install "drvi-py[tutorials]"
 # ```
 #
+# The DRVI model lives in scvi-tools (`scvi.external.DRVI`). This notebook needs `drvi-py >= 0.3`
+# and `scvi-tools >= 1.6`.
+#
 # On Colab, the next cell does this for you. Remove it if your environment is already set up.
 
 # %%
@@ -74,7 +77,7 @@ import scanpy as sc
 import scvi
 import drvi
 from pathlib import Path
-from drvi.model import DRVI
+from scvi.external import DRVI
 
 # %%
 print("Last run with scvi-tools version:", scvi.__version__)
@@ -139,9 +142,6 @@ DRVI.setup_anndata(
     layer="counts",
     batch_key="batch",
     # In addition to batch_key, you can also provide additional `categorical_covariate_keys`.
-    # DRVI accepts count data by default.
-    # Set to false if you provide log-normalized data and use normal distribution (mse loss).
-    is_count_data=True,
 )
 
 # Setting seed (set to None if you don't want to fix seed)
@@ -151,9 +151,9 @@ scvi.settings.seed = SEED
 model = DRVI(
     adata,
     n_latent=128,
-    # For encoder and decoder dims, provide a list of integers.
-    encoder_dims=[128, 128],
-    decoder_dims=[128, 128],
+    # Width and number of the hidden layers, in both the encoder and the decoder.
+    n_hidden=128,
+    n_layers=2,
     # depending on the variability of gene dispersions use 'gene' (default) or 'gene-batch'
     # dispersion='gene',
     # dispersion='gene-batch',
@@ -214,9 +214,9 @@ embed_path = io_dir / "embed.h5ad"
 if overwrite or not embed_path.exists():
     embed = ad.AnnData(model.get_latent_representation(), obs=adata.obs)
 
-    # We set latent dimension stats here (see docs for more info)
-    print("Setting latent dimension stats ...")
-    model.set_latent_dimension_stats(embed, vanished_threshold=0.5)
+    # We set latent dimension stats (embed.var) and cell stats (embed.obs) here (see docs for more info).
+    print("Setting latent dimension and cell stats ...")
+    model.set_latent_dimension_and_cell_stats(embed, vanished_threshold=1.0)
     
     # We immediately calculate the interpretability gene scores with different approaches
     print("Calculating gene scores per factor ...")
@@ -308,14 +308,14 @@ embed.varm
 # If human readable gene symbols are present in a different column of adata other than adata.var.index, please pass that column as `gene_symbols=...` to the function.
 
 # %%
-model.plot_interpretability_scores(embed, adata)
-
-# %% [markdown]
-# You can get all scores as a dataframe:
-
-# %%
 # Note: Genes (rows of the dataframe) appear as in adata and are not sorted.
 scores_df = model.get_interpretability_scores(embed, adata)
+drvi.utils.pl.plot_interpretability_scores(scores_df)
+
+# %% [markdown]
+# The scores are a dataframe of genes (rows) by latent dimensions (columns):
+
+# %%
 scores_df.iloc[:10, :10]
 
 # %% [markdown]
@@ -326,24 +326,20 @@ scores_df.iloc[:10, :10]
 # scores_df = model.get_interpretability_scores(embed, adata, key="OOD_min_possible")
 # ```
 #
-# or for visualization:
-# ```
-# model.plot_interpretability_scores(embed, adata, key="OOD_max_possible")
-# model.plot_interpretability_scores(embed, adata, key="OOD_min_possible")
-# ```
+# and pass the dataframe to `drvi.utils.pl.plot_interpretability_scores` for visualization.
 
 # %% [markdown]
 # ---
 # Users can plot top relevant genes of a factor on UMAP using scanpy plotting functions:
 
 # %%
-# DR 11- shows CD8+ cells and DR 27+ shows T-reg (May vary depending on the system and initialization)
+# DR 13- shows CD8+ cells and DR 17- shows T-reg (May vary depending on the system and initialization)
 
 # We first copy UMAP embeddings to original anndata
 adata.obsm['X_drvi_umap'] = embed[adata.obs.index].obsm['X_umap']
 
 # Show top 4 genes related to these two dimensions
-for dim_title in ['DR 11-', 'DR 27+']:
+for dim_title in ['DR 13-', 'DR 17-']:
     print(dim_title)
     top_genes = scores_df[dim_title].sort_values(ascending=False).index.to_list()[:4]
     drvi.utils.pl.plot_latent_dims_in_umap(embed, dim_subset=[dim_title], directional=True)
@@ -358,14 +354,14 @@ for dim_title in ['DR 11-', 'DR 27+']:
 # These scores reflect the broad mechanistic effect of each latent dimension. Because genes are not filtered for uniqueness, shared genes retain high scores, providing a complete view of how each factor influences the genetic landscape.
 
 # %%
-model.plot_interpretability_scores(embed, adata, key="IND_linear_weighted_mean")
-
-# %% [markdown]
-# You can get all scores as a dataframe:
-
-# %%
 # Note: Genes (rows of the dataframe) appear as in adata and are not sorted.
 scores_df = model.get_interpretability_scores(embed, adata, key="IND_linear_weighted_mean")
+drvi.utils.pl.plot_interpretability_scores(scores_df)
+
+# %% [markdown]
+# The scores are a dataframe of genes (rows) by latent dimensions (columns):
+
+# %%
 scores_df.iloc[:10, :10]
 
 # %% [markdown]

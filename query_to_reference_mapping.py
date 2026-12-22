@@ -45,6 +45,9 @@
 # pip install "drvi-py[tutorials]"
 # ```
 #
+# The DRVI model lives in scvi-tools (`scvi.external.DRVI`). This notebook needs `drvi-py >= 0.3`
+# and `scvi-tools >= 1.6`.
+#
 # On Colab, the next cell does this for you. Remove it if your environment is already set up.
 
 # %%
@@ -75,7 +78,7 @@ import scanpy as sc
 import scvi
 import drvi
 from pathlib import Path
-from drvi.model import DRVI
+from scvi.external import DRVI
 from drvi.utils.misc import hvg_batch
 
 # %%
@@ -175,7 +178,6 @@ DRVI.setup_anndata(
     batch_key="batch",
     # In addition to batch_key, you can also provide additional `categorical_covariate_keys`.
     # DRVI supports query to reference mapping with new categorical covariates.
-    is_count_data=True,
 )
 
 # Setting seed (set to None if you don't want to fix seed)
@@ -185,9 +187,11 @@ scvi.settings.seed = SEED
 model = DRVI(
     adata_ref,
     n_latent=128,
+    # Width and number of the hidden layers, in both the encoder and the decoder.
+    n_hidden=128,
+    n_layers=2,
     # IMPORTANT: you need to allow encoder to get covariates as input to be able to do query to reference mapping
     encode_covariates=True,
-    # For encoder and decoder dims, provide a list of integers.
 )
 model
 
@@ -222,7 +226,7 @@ model
 
 # %%
 embed_ref = ad.AnnData(model.get_latent_representation(adata_ref), obs=adata_ref.obs)
-model.set_latent_dimension_stats(embed_ref, vanished_threshold=0.5)
+model.set_latent_dimension_and_cell_stats(embed_ref, vanished_threshold=1.0)
 embed_ref.write_h5ad(io_dir / "embed_ref.h5ad")
 
 # %% [markdown]
@@ -236,8 +240,8 @@ embed_ref.write_h5ad(io_dir / "embed_ref.h5ad")
 # %%
 model_path = io_dir / "drvi_model_transfer"
 if overwrite or not model_path.exists():
-    drvi.model.DRVI.prepare_query_anndata(adata_query, model)
-    model_transfer = drvi.model.DRVI.load_query_data(adata_query, model)
+    DRVI.prepare_query_anndata(adata_query, model)
+    model_transfer = DRVI.load_query_data(adata_query, model)
     
     # It is important to pass plan_kwargs={"weight_decay": 0.0} to make sure reference embeddings are untouched
     model_transfer.train(

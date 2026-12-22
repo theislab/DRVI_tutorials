@@ -73,6 +73,9 @@
 # pip install "drvi-py[tutorials-cell-types]"
 # ```
 #
+# The DRVI model lives in scvi-tools (`scvi.external.DRVI`). This notebook needs `drvi-py >= 0.3`
+# and `scvi-tools >= 1.6`.
+#
 # On Colab, the next cell does this for you. Remove it if your environment is already set up.
 
 # %%
@@ -104,7 +107,7 @@ from pathlib import Path
 
 import scvi
 import drvi
-from drvi.model import DRVI
+from scvi.external import DRVI
 from drvi.utils.metrics import DiscreteDisentanglementBenchmark
 
 # %%
