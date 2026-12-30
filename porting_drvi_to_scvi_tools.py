@@ -23,7 +23,7 @@
 # a tiny DRVI model with drvi-py, ports it, loads it into scvi-tools, and shows that both produce
 # **exactly the same latent representation**.
 #
-# Requires: `drvi-py >= 0.2.7` (which provides `port_to_scvi_tools`) and a scvi-tools that ships
+# Requires: `drvi-py >= 0.2.7, < 0.3` (which provides `port_to_scvi_tools`) and a scvi-tools that ships
 # `scvi.external.DRVI` (>= 1.5.0).
 
 # %%

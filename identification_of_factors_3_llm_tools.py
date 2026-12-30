@@ -188,7 +188,7 @@ LLM_BACKEND = "claude_code"  # one of: "ollama", "claude", "claude_code", "opena
 
 # Ollama (OpenAI-compatible; no API key needed)
 OLLAMA_URL   = "http://127.0.0.1:11434"  # replace with your node and port
-OLLAMA_MODEL = "qwen3.6:35b"
+OLLAMA_MODEL = "gemma4:26b"
 
 # Claude via the Anthropic API SDK — reads ANTHROPIC_API_KEY from the environment
 CLAUDE_MODEL = "claude-opus-4-8"   # "claude-haiku-4-5" is cheaper/faster
