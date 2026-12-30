@@ -128,7 +128,6 @@ CELL_TYPE_COL = "final_annotation"
 # Thresholds defining a rare-cell-type dimension (see the three criteria above).
 ACTIVITY_FRACTION = 0.5    # a cell is "active" if |latent| exceeds this fraction of the dimension's peak |latent|
 MAX_RARE_FRACTION = 0.01   # a dimension is "rare" if fewer than this fraction of cells are active
-MIN_ACTIVE_CELLS = 5       # ... but it needs at least this many active cells to be judged as a population
 MIN_COHESION = 0.5         # min UMAP cohesion (1 = tight blob, ->0 = spread across the UMAP)
 MIN_OOD_SCORE = 1.0        # minimum interpretability score for a gene program
 HOST_COVERAGE_CUTOFF = 0.30  # a candidate "needs refinement" if it captures less than this share of its host label
@@ -280,13 +279,11 @@ dim_stats.sort_values("fraction_active")[:10]
 #
 # We now have all three per-dimension quantities: rarity (**fraction**, criterion 1), spatial **cohesion**
 # (criterion 2), and **interpretability** (criterion 3, the max OOD score). A dimension is a rare-cell-type
-# **candidate** when it passes all three thresholds. We also ask for at least `MIN_ACTIVE_CELLS` active
-# cells: one or two cells trivially form a tight blob, so cohesion says nothing about them.
+# **candidate** when it passes all three thresholds.
 
 # %%
 dim_stats["is_candidate"] = (
-    (dim_stats["n_active"] >= MIN_ACTIVE_CELLS)
-    & (dim_stats["fraction_active"] < MAX_RARE_FRACTION)
+    (dim_stats["fraction_active"] < MAX_RARE_FRACTION)
     & (dim_stats["cohesion"] > MIN_COHESION)
     & (dim_stats["max_ood_score"] > MIN_OOD_SCORE)
 )
@@ -430,14 +427,14 @@ drvi.utils.pl.plot_interpretability_scores(interpretability_df, dim_subset=candi
 # %% [markdown]
 # ## A closer look: discovering the fibroblasts
 #
-# Among the candidates, the **rarest** one stands out: a tiny dimension (about a dozen cells) whose cells are
-# filed under `HSPCs` yet are only ~2% of all HSPCs. Let us follow it end-to-end — identify it, read its gene
-# program, and prove what it is.
+# We now focus on one example from the candidates above: **DR 50-**, a tiny dimension (about a dozen cells) whose
+# cells are filed under `HSPCs` yet are only ~2% of all HSPCs. Let us follow it end-to-end — read its gene
+# program, identify it, and prove what it is.
 
 # %%
-novel_dim = unannotated_candidates["fraction_active"].idxmin()   # signed title of the rarest unannotated candidate
+novel_dim = "DR 50-"   # picked manually (may vary depending on the system and initialization)
 novel = unannotated_candidates.loc[novel_dim]
-print(f"Rarest candidate: {novel_dim} "
+print(f"Selected candidate: {novel_dim} "
       f"({int(novel['n_active'])} active cells, "
       f"filed under '{novel['host_annotation']}' = {novel['host_coverage']:.0%} of that label)")
 
@@ -456,7 +453,7 @@ top_genes
 drvi.utils.pl.plot_interpretability_scores(interpretability_df, dim_subset=[novel_dim])
 
 # %% [markdown]
-# The program is dominated by extracellular-matrix / stromal genes — **CTGF (CCN2), PCOLCE, ADAMTS5,
+# The program is dominated by extracellular-matrix / stromal genes — **CTGF (CCN2), PCOLCE, LEPR,
 # IGFBP3, APOD, ANGPTL4** — none of which belong to immune cells. The hypothesis is clear: these few cells
 # are **fibroblasts**, a stromal contaminant that the annotation merged into HSPCs.
 #
